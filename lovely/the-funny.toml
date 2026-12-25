@@ -1,0 +1,17 @@
+[manifest]
+dump_lua = true
+priority = 0
+version = "1.0.0"
+
+# Convert to single ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''function basestate.load(name)'''
+payload = '''
+	if name == "Mods" and utilitools and utilitools.files and utilitools.files.ctrl_select and utilitools.files.ctrl_select.ctrlSelect then
+		utilitools.files.ctrl_select.ctrlSelect.doTheFunny()
+	end'''
+position = "after"
+target = "lib/basestate.lua"
+times = 1

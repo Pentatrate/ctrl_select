@@ -1,0 +1,128 @@
+[manifest]
+dump_lua = true
+priority = 2
+version = "1.0.0"
+
+# Ctrl select function ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''
+function st:SelectEvent()
+	self:clearMultiselectVars()'''
+payload = '''
+function st:SelectEvent()
+	if not self.ctrlSelectPending then self:clearMultiselectVars() end'''
+position = "at"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''if maininput:down("ctrl") then'''
+payload = '''
+if self.ctrlSelectPending then
+	utilitools.files.ctrl_select.ctrlSelect.ctrlSelect(self.level.events[self.overlappingEvents[1].event])
+elseif (mods.ctrl_select.config.ctrlSelect and maininput:down("c")) or (not mods.ctrl_select.config.ctrlSelect and utilitools.keybinds.mod.pressed(mods.ctrl_select, "ctrlSelectKey", false)) then'''
+position = "at"
+target = "states/Editor.lua"
+times = 1
+
+# Ctrl selecting ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''self.lastClickX, self.lastClickY = mouse.rx, mouse.ry'''
+payload = '''
+utilitools.files.ctrl_select.ctrlSelect.normalSelecting = true
+utilitools.files.ctrl_select.ctrlSelect.lastSelected = self.selectedEvent
+self.ctrlSelectPending = mods.ctrl_select.config.ctrlSelect and utilitools.keybinds.mod.pressed(mods.ctrl_select, "ctrlSelectKey", false)'''
+position = "after"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''elseif (self.currentlyDragging == "event") and (self.selectedEvent ~= nil) then'''
+payload = '''
+	utilitools.files.ctrl_select.ctrlSelect.normalSelecting = false
+	utilitools.files.ctrl_select.ctrlSelect.lastSelected = nil'''
+position = "before"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''elseif (self.currentlyDragging == "event") and (self.selectedEvent ~= nil) then'''
+payload = '''
+	utilitools.files.ctrl_select.ctrlSelect.normalSelecting = false
+	utilitools.files.ctrl_select.ctrlSelect.lastSelected = nil'''
+position = "before"
+target = "states/Editor.lua"
+times = 1
+
+# Overlapping ctrl select ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''if self.deletePending then'''
+payload = '''
+if self.ctrlSelectPending then
+	imgui.Text("Select which event to ctrl select:")
+elseif self.deletePending then'''
+position = "at"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.regex]
+pattern = '''(?<before>if imgui\.Selectable_Bool\(Event\.info\[e\.type\]\.name \.\. [\s\S]*' \(ID ' \.\. v \.\. '\)')\) then'''
+payload = '''$before, self.ctrlSelectPending and self.multiselect and self.multiselect.events and bbp.utils.tableContains(self.multiselect.events, self.level.events[v])) then'''
+position = "at"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''self.selectedEvent = self.level.events[v]'''
+payload = '''
+if self.ctrlSelectPending then
+	utilitools.files.ctrl_select.ctrlSelect.ctrlSelect(self.level.events[v])
+	self.ctrlSelectPending = false
+else'''
+position = "before"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''
+if v2.* then self.* = v2.* end
+-- Changes cursor angle to match event angle
+self.cursorAngle = self.selectedEvent.angle
+'''
+payload = '''end'''
+position = "after"
+target = "states/Editor.lua"
+times = 1
+
+# Fix crash ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== ===== =====
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''
+-- Changes cursor angle to match event angle
+self.cursorAngle = self.selectedEvent.angle'''
+payload = '''
+if self.selectedEvent then
+	-- Changes cursor angle to match event angle
+	self.cursorAngle = self.selectedEvent.angle
+end'''
+position = "at"
+target = "states/Editor.lua"
+times = 2
