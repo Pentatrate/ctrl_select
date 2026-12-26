@@ -2,10 +2,6 @@ local ctrlSelect = {
 	normalSelecting = false
 }
 
-function ctrlSelect.doTheFunny()
-	rawset(mods.ctrl_select, "icon", love.graphics.newImage(mods.ctrl_select.path .. "/the_funny/" .. math.random(1, 8) .. ".png"))
-end
-
 function ctrlSelect.noSelection()
 	cs.selectedEvent = nil
 	cs:clearMultiselectVars()

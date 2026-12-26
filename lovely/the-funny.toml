@@ -10,7 +10,7 @@ match_indent = true
 pattern = '''function basestate.load(name)'''
 payload = '''
 	if name == "Mods" and utilitools and utilitools.files and utilitools.files.ctrl_select and utilitools.files.ctrl_select.ctrlSelect then
-		utilitools.files.ctrl_select.ctrlSelect.doTheFunny()
+		rawset(mods.ctrl_select, "icon", love.graphics.newImage(mods.ctrl_select.path .. "/the_funny/" .. math.random(1, 8) .. ".png"))
 	end'''
 position = "after"
 target = "lib/basestate.lua"
