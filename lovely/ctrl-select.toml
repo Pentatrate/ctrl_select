@@ -126,3 +126,24 @@ end'''
 position = "at"
 target = "states/Editor.lua"
 times = 2
+
+[[patches]]
+[patches.pattern]
+match_indent = true
+pattern = '''
+*log('selected ' ..*'''
+payload = '''--[['''
+position = "before"
+target = "states/Editor.lua"
+times = 1
+
+[[patches]]
+[patches.pattern]
+match_indent = false
+pattern = '''
+*' event. ' .. self.selectedEvent.angle .. '|' .. self.selectedEvent.time,'editor')'''
+payload = '''
+		]]'''
+position = "after"
+target = "states/Editor.lua"
+times = 1
